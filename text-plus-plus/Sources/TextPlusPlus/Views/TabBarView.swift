@@ -1,0 +1,336 @@
+import AppKit
+
+final class TabItemView: NSView {
+    let document: DocumentItem
+    let index: Int
+    var isSelected: Bool {
+        didSet {
+            updateAppearance()
+        }
+    }
+
+    var onSelect: ((Int) -> Void)?
+    var onClose: ((Int) -> Void)?
+    var onRename: ((Int) -> Void)?
+    var onCloseOthers: ((Int) -> Void)?
+    var onRevealInFinder: ((Int) -> Void)?
+    var onCopyPath: ((Int) -> Void)?
+
+    private let titleLabel = NSTextField(labelWithString: "")
+    private let iconImageView = NSImageView()
+    private let dirtyIndicator = NSTextField(labelWithString: "●")
+    private let closeButton = NSButton()
+
+    init(document: DocumentItem, index: Int, isSelected: Bool) {
+        self.document = document
+        self.index = index
+        self.isSelected = isSelected
+        super.init(frame: .zero)
+        setupViews(document: document)
+        updateAppearance()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupViews(document: DocumentItem) {
+        wantsLayer = true
+        layer?.cornerRadius = 4
+        layer?.masksToBounds = true
+
+        // Document icon
+        if #available(macOS 11.0, *), let img = NSImage(systemSymbolName: "doc.text", accessibilityDescription: nil) {
+            iconImageView.image = img
+            iconImageView.contentTintColor = .secondaryLabelColor
+        }
+        iconImageView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(iconImageView)
+
+        // Title
+        titleLabel.stringValue = document.title
+        titleLabel.font = NSFont.systemFont(ofSize: 12, weight: isSelected ? .semibold : .regular)
+        titleLabel.textColor = isSelected ? .labelColor : .secondaryLabelColor
+        titleLabel.lineBreakMode = .byTruncatingTail
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(titleLabel)
+
+        // Dirty indicator
+        dirtyIndicator.font = NSFont.systemFont(ofSize: 8)
+        dirtyIndicator.textColor = .secondaryLabelColor
+        dirtyIndicator.isHidden = !document.isDirty
+        dirtyIndicator.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(dirtyIndicator)
+
+        // Close button
+        closeButton.title = "×"
+        closeButton.isBordered = false
+        closeButton.font = NSFont.systemFont(ofSize: 14, weight: .bold)
+        closeButton.contentTintColor = .secondaryLabelColor
+        closeButton.target = self
+        closeButton.action = #selector(closeClicked)
+        closeButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(closeButton)
+
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(greaterThanOrEqualToConstant: 110),
+            widthAnchor.constraint(lessThanOrEqualToConstant: 200),
+            heightAnchor.constraint(equalToConstant: 28),
+
+            iconImageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            iconImageView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            iconImageView.widthAnchor.constraint(equalToConstant: 14),
+            iconImageView.heightAnchor.constraint(equalToConstant: 14),
+
+            titleLabel.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 6),
+            titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+
+            dirtyIndicator.leadingAnchor.constraint(equalTo: titleLabel.trailingAnchor, constant: 4),
+            dirtyIndicator.centerYAnchor.constraint(equalTo: centerYAnchor),
+
+            closeButton.leadingAnchor.constraint(equalTo: dirtyIndicator.trailingAnchor, constant: 4),
+            closeButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            closeButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            closeButton.widthAnchor.constraint(equalToConstant: 16),
+            closeButton.heightAnchor.constraint(equalToConstant: 16)
+        ])
+
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    }
+
+    private func updateAppearance() {
+        if isSelected {
+            layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
+            titleLabel.textColor = .labelColor
+            titleLabel.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+        } else {
+            layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+            titleLabel.textColor = .secondaryLabelColor
+            titleLabel.font = NSFont.systemFont(ofSize: 12, weight: .regular)
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount == 2 {
+            onRename?(index)
+        } else {
+            onSelect?(index)
+        }
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        onSelect?(index)
+
+        let menu = NSMenu()
+
+        let renameItem = NSMenuItem(title: "Rename...", action: #selector(renameClicked), keyEquivalent: "")
+        renameItem.target = self
+        menu.addItem(renameItem)
+
+        menu.addItem(NSMenuItem.separator())
+
+        let closeItem = NSMenuItem(title: "Close Tab", action: #selector(closeClicked), keyEquivalent: "")
+        closeItem.target = self
+        menu.addItem(closeItem)
+
+        let closeOthersItem = NSMenuItem(title: "Close Other Tabs", action: #selector(closeOthersClicked), keyEquivalent: "")
+        closeOthersItem.target = self
+        menu.addItem(closeOthersItem)
+
+        if document.fileURL != nil {
+            menu.addItem(NSMenuItem.separator())
+
+            let revealItem = NSMenuItem(title: "Reveal in Finder", action: #selector(revealInFinderClicked), keyEquivalent: "")
+            revealItem.target = self
+            menu.addItem(revealItem)
+
+            let copyPathItem = NSMenuItem(title: "Copy Full Path", action: #selector(copyPathClicked), keyEquivalent: "")
+            copyPathItem.target = self
+            menu.addItem(copyPathItem)
+        }
+
+        return menu
+    }
+
+    @objc private func renameClicked() {
+        onRename?(index)
+    }
+
+    @objc private func closeClicked() {
+        onClose?(index)
+    }
+
+    @objc private func closeOthersClicked() {
+        onCloseOthers?(index)
+    }
+
+    @objc private func revealInFinderClicked() {
+        onRevealInFinder?(index)
+    }
+
+    @objc private func copyPathClicked() {
+        onCopyPath?(index)
+    }
+}
+
+final class TabBarView: NSView {
+    var onSelectTab: ((Int) -> Void)?
+    var onCloseTab: ((Int) -> Void)?
+    var onRenameTab: ((Int) -> Void)?
+    var onCloseOtherTabs: ((Int) -> Void)?
+    var onNewTab: (() -> Void)?
+    var onFileDropped: (([URL]) -> Void)?
+
+    private let scrollView = NSScrollView()
+    private let stackView = NSStackView()
+    private let newTabButton = NSButton()
+    private var currentDocuments: [DocumentItem] = []
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.masksToBounds = true
+        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        layer?.zPosition = 100
+        setupViews()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        wantsLayer = true
+        layer?.masksToBounds = true
+        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        layer?.zPosition = 100
+        setupViews()
+    }
+
+    private func setupViews() {
+        registerForDraggedTypes([.fileURL])
+
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.hasVerticalScroller = false
+        scrollView.hasHorizontalScroller = false
+        scrollView.drawsBackground = false
+        addSubview(scrollView)
+
+        stackView.orientation = .horizontal
+        stackView.spacing = 2
+        stackView.alignment = .centerY
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+
+        scrollView.documentView = stackView
+
+        // New Tab Button (+)
+        newTabButton.title = "+"
+        newTabButton.isBordered = false
+        newTabButton.font = NSFont.systemFont(ofSize: 16, weight: .semibold)
+        newTabButton.contentTintColor = .secondaryLabelColor
+        newTabButton.toolTip = "New tab"
+        newTabButton.target = self
+        newTabButton.action = #selector(newTabClicked)
+        newTabButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(newTabButton)
+
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 34),
+
+            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            scrollView.topAnchor.constraint(equalTo: topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: newTabButton.leadingAnchor, constant: -6),
+
+            newTabButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            newTabButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            newTabButton.widthAnchor.constraint(equalToConstant: 24),
+            newTabButton.heightAnchor.constraint(equalToConstant: 24),
+
+            stackView.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
+            stackView.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: scrollView.contentView.bottomAnchor)
+        ])
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        let drawRect = bounds.intersection(dirtyRect)
+        if drawRect.isEmpty { return }
+
+        NSColor.windowBackgroundColor.setFill()
+        drawRect.fill()
+
+        // 1px bottom separator line
+        let sepRect = NSRect(x: 0, y: 0, width: bounds.width, height: 1)
+        NSColor.separatorColor.setFill()
+        sepRect.fill()
+    }
+
+    func updateTabs(documents: [DocumentItem], selectedIndex: Int) {
+        self.currentDocuments = documents
+
+        // Clear old tabs
+        for sub in stackView.arrangedSubviews {
+            stackView.removeArrangedSubview(sub)
+            sub.removeFromSuperview()
+        }
+
+        // Add tabs
+        for (i, doc) in documents.enumerated() {
+            let isSelected = (i == selectedIndex)
+            let tab = TabItemView(document: doc, index: i, isSelected: isSelected)
+            tab.onSelect = { [weak self] idx in
+                self?.onSelectTab?(idx)
+            }
+            tab.onClose = { [weak self] idx in
+                self?.onCloseTab?(idx)
+            }
+            tab.onRename = { [weak self] idx in
+                self?.onRenameTab?(idx)
+            }
+            tab.onCloseOthers = { [weak self] idx in
+                self?.onCloseOtherTabs?(idx)
+            }
+            tab.onRevealInFinder = { [weak self] idx in
+                guard let self = self, idx < self.currentDocuments.count, let url = self.currentDocuments[idx].fileURL else { return }
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            }
+            tab.onCopyPath = { [weak self] idx in
+                guard let self = self, idx < self.currentDocuments.count, let url = self.currentDocuments[idx].fileURL else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(url.path, forType: .string)
+            }
+            stackView.addArrangedSubview(tab)
+        }
+
+        needsDisplay = true
+    }
+
+    @objc private func newTabClicked() {
+        onNewTab?()
+    }
+
+    // MARK: - Drag & Drop Handling
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let pboard = sender.draggingPasteboard
+        if let urls = pboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL], !urls.isEmpty {
+            return .copy
+        }
+        return []
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        let pboard = sender.draggingPasteboard
+        if let urls = pboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL], !urls.isEmpty {
+            return .copy
+        }
+        return []
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let pboard = sender.draggingPasteboard
+        if let urls = pboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL], !urls.isEmpty {
+            onFileDropped?(urls)
+            return true
+        }
+        return false
+    }
+}
