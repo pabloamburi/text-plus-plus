@@ -10,6 +10,7 @@ final class SidebarView: NSView {
 
     private let headerView = NSView()
     private let headerLabel = NSTextField(labelWithString: "WORKSPACE")
+    private let settingsButton = NSButton()
     private let newFileButton = NSButton()
     private let refreshButton = NSButton()
 
@@ -32,8 +33,19 @@ final class SidebarView: NSView {
         updateStorageLabel()
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     private func setupViews() {
         registerForDraggedTypes([.fileURL])
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleThemeDidChange(_:)),
+            name: .appThemeDidChange,
+            object: nil
+        )
 
         // 1. Header
         headerView.translatesAutoresizingMaskIntoConstraints = false
@@ -43,6 +55,16 @@ final class SidebarView: NSView {
         headerLabel.textColor = .secondaryLabelColor
         headerLabel.translatesAutoresizingMaskIntoConstraints = false
         headerView.addSubview(headerLabel)
+
+        settingsButton.title = "⚙"
+        settingsButton.isBordered = false
+        settingsButton.font = NSFont.systemFont(ofSize: 13, weight: .regular)
+        settingsButton.contentTintColor = .secondaryLabelColor
+        settingsButton.toolTip = "Settings (Cmd+,)"
+        settingsButton.target = self
+        settingsButton.action = #selector(settingsClicked)
+        settingsButton.translatesAutoresizingMaskIntoConstraints = false
+        headerView.addSubview(settingsButton)
 
         refreshButton.title = "↻"
         refreshButton.isBordered = false
@@ -113,6 +135,11 @@ final class SidebarView: NSView {
             headerLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor, constant: 12),
             headerLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
 
+            settingsButton.trailingAnchor.constraint(equalTo: refreshButton.leadingAnchor, constant: -4),
+            settingsButton.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            settingsButton.widthAnchor.constraint(equalToConstant: 22),
+            settingsButton.heightAnchor.constraint(equalToConstant: 22),
+
             refreshButton.trailingAnchor.constraint(equalTo: newFileButton.leadingAnchor, constant: -4),
             refreshButton.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
             refreshButton.widthAnchor.constraint(equalToConstant: 22),
@@ -149,17 +176,22 @@ final class SidebarView: NSView {
         ])
     }
 
+    @objc private func handleThemeDidChange(_ notification: Notification) {
+        needsDisplay = true
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         let drawRect = bounds.intersection(dirtyRect)
         if drawRect.isEmpty { return }
 
-        NSColor.windowBackgroundColor.setFill()
+        let theme = StorageManager.shared.appTheme
+        theme.panelBackground.setFill()
         drawRect.fill()
 
         // Top separator above footer
         let footerSepRect = NSRect(x: 0, y: 32, width: bounds.width, height: 1)
-        NSColor.separatorColor.setFill()
+        theme.separatorLine.setFill()
         footerSepRect.fill()
 
         // Bottom separator below header
@@ -188,6 +220,10 @@ final class SidebarView: NSView {
 
     @objc private func newFileClicked() {
         onNewDocument?()
+    }
+
+    @objc private func settingsClicked() {
+        SettingsWindowController.shared.presentSettings()
     }
 
     @objc private func refreshClicked() {

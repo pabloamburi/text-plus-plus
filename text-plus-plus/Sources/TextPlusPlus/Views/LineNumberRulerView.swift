@@ -25,6 +25,12 @@ final class LineNumberRulerView: NSRulerView {
             name: NSText.didChangeNotification,
             object: textView
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(themeDidChange(_:)),
+            name: .appThemeDidChange,
+            object: nil
+        )
     }
 
     required init(coder: NSCoder) {
@@ -33,6 +39,10 @@ final class LineNumberRulerView: NSRulerView {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func themeDidChange(_ notification: Notification) {
+        needsDisplay = true
     }
 
     @objc private func textDidChange(_ notification: Notification) {
@@ -124,13 +134,15 @@ final class LineNumberRulerView: NSRulerView {
         let clipPath = NSBezierPath(rect: drawRect)
         clipPath.addClip()
 
+        let theme = StorageManager.shared.appTheme
+
         // Background restricted strictly to ruler bounds
-        NSColor.windowBackgroundColor.setFill()
+        theme.rulerBackground.setFill()
         drawRect.fill()
 
         // Subtle right border separating ruler from text view
         let borderRect = NSRect(x: bounds.width - 1, y: drawRect.origin.y, width: 1, height: drawRect.height)
-        NSColor.separatorColor.setFill()
+        theme.separatorLine.setFill()
         borderRect.fill()
 
         let content = textView.string as NSString
@@ -149,12 +161,12 @@ final class LineNumberRulerView: NSRulerView {
 
         let normalAttributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: NSColor.tertiaryLabelColor
+            .foregroundColor: theme.rulerText
         ]
 
         let activeAttributes: [NSAttributedString.Key: Any] = [
             .font: activeFont,
-            .foregroundColor: NSColor.labelColor
+            .foregroundColor: theme.rulerActiveText
         ]
 
         var glyphIndex = visibleGlyphRange.location

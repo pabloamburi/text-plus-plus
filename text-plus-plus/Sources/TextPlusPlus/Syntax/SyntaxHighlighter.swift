@@ -15,11 +15,12 @@ public final class SyntaxHighlighter {
         if length == 0 { return }
 
         let fullRange = NSRange(location: 0, length: length)
-        let baseFont = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
+        let baseFont = StorageManager.shared.editorFontStyle.font(ofSize: fontSize)
+        let textColor = StorageManager.shared.effectiveEditorText
 
         var defaultAttrs: [NSAttributedString.Key: Any] = [
             .font: baseFont,
-            .foregroundColor: NSColor.textColor
+            .foregroundColor: textColor
         ]
         if let style = paragraphStyle {
             defaultAttrs[.paragraphStyle] = style

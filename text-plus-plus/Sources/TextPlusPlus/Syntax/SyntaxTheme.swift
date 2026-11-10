@@ -6,9 +6,8 @@ public struct SyntaxTheme {
     // MARK: - Dynamic Color Helper (Dark & Light Mode adaptive)
     private static func dynamicColor(dark: NSColor, light: NSColor) -> NSColor {
         if #available(macOS 10.15, *) {
-            return NSColor(name: nil) { appearance in
-                let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                return isDark ? dark : light
+            return NSColor(name: nil) { _ in
+                return StorageManager.shared.isDocumentDark ? dark : light
             }
         } else {
             return dark

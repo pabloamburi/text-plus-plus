@@ -31,9 +31,14 @@ final class EditorTextView: NSTextView {
         setupEditor()
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     private func setupEditor() {
         isRichText = false
         importsGraphics = false
+        usesFontPanel = false
         allowsUndo = true
         usesFindPanel = true
         isEditable = true
@@ -50,29 +55,64 @@ final class EditorTextView: NSTextView {
 
         textContainerInset = NSSize(width: 8, height: 8)
         drawsBackground = true
-        backgroundColor = .textBackgroundColor
-        textColor = .textColor
-        insertionPointColor = .textColor
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleFontStyleDidChange(_:)),
+            name: .editorFontStyleDidChange,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleThemeDidChange(_:)),
+            name: .appThemeDidChange,
+            object: nil
+        )
 
         applyFont()
     }
 
-    func applyFont() {
-        let baseFont = NSFont.monospacedSystemFont(ofSize: currentFontSize, weight: .regular)
-        self.font = baseFont
-        self.textColor = .textColor
+    @objc private func handleFontStyleDidChange(_ notification: Notification) {
+        applyFont()
+        if let textContainer = self.textContainer {
+            self.layoutManager?.ensureLayout(for: textContainer)
+        }
+        (enclosingScrollView?.verticalRulerView as? LineNumberRulerView)?.invalidateLineNumbers()
+    }
 
-        // Set Tab Stop width equal to 4 monospaced spaces
+    @objc private func handleThemeDidChange(_ notification: Notification) {
+        applyFont()
+        needsDisplay = true
+        enclosingScrollView?.verticalRulerView?.needsDisplay = true
+    }
+
+    func applyFont() {
+        let storage = StorageManager.shared
+        let baseFont = storage.editorFontStyle.font(ofSize: currentFontSize)
+        let docBg = storage.effectiveEditorBackground
+        let docText = storage.effectiveEditorText
+
+        self.backgroundColor = docBg
+        self.textColor = docText
+        self.insertionPointColor = storage.effectiveCursorColor
+        self.selectedTextAttributes = [
+            .backgroundColor: storage.effectiveSelectedTextBackground,
+            .foregroundColor: docText
+        ]
+        self.font = baseFont
+
+        // Set Tab Stop width equal to 4 monospaced spaces (clear default 28pt stops first)
         let spaceWidth = (" " as NSString).size(withAttributes: [.font: baseFont]).width
         let tabInterval = max(16.0, spaceWidth * CGFloat(tabWidthInSpaces))
 
         let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.tabStops = []
         paragraphStyle.defaultTabInterval = tabInterval
         self.defaultParagraphStyle = paragraphStyle
 
         let attributes: [NSAttributedString.Key: Any] = [
             .font: baseFont,
-            .foregroundColor: NSColor.textColor,
+            .foregroundColor: docText,
             .paragraphStyle: paragraphStyle
         ]
         self.typingAttributes = attributes
@@ -169,9 +209,32 @@ final class EditorTextView: NSTextView {
         onStatsChanged(stats)
     }
 
+    override func paste(_ sender: Any?) {
+        pasteAsPlainText(sender)
+        applyFont()
+    }
+
     override func insertTab(_ sender: Any?) {
-        let spaces = String(repeating: " ", count: tabWidthInSpaces)
-        insertText(spaces, replacementRange: selectedRange())
+        let nsString = string as NSString
+        let selRange = selectedRange()
+        let safeLoc = min(selRange.location, nsString.length)
+        let lineRange = nsString.lineRange(for: NSRange(location: safeLoc, length: 0))
+
+        var visualColumn = 0
+        var idx = lineRange.location
+        while idx < safeLoc {
+            let ch = nsString.character(at: idx)
+            if ch == 0x09 { // \t
+                visualColumn += tabWidthInSpaces - (visualColumn % tabWidthInSpaces)
+            } else {
+                visualColumn += 1
+            }
+            idx += 1
+        }
+
+        let spacesCount = tabWidthInSpaces - (visualColumn % tabWidthInSpaces)
+        let spaces = String(repeating: " ", count: max(1, spacesCount))
+        insertText(spaces, replacementRange: selRange)
     }
 
     // MARK: - Drag & Drop Handling

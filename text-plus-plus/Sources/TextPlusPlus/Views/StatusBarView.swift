@@ -15,7 +15,18 @@ final class StatusBarView: NSView {
         setupViews()
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     private func setupViews() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleThemeDidChange(_:)),
+            name: .appThemeDidChange,
+            object: nil
+        )
+
         let labels = [cursorLabel, statsLabel, encodingLabel]
         let font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
 
@@ -42,6 +53,10 @@ final class StatusBarView: NSView {
         ])
     }
 
+    @objc private func handleThemeDidChange(_ notification: Notification) {
+        needsDisplay = true
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
 
@@ -49,11 +64,12 @@ final class StatusBarView: NSView {
         let drawRect = bounds.intersection(dirtyRect)
         if drawRect.isEmpty { return }
 
-        NSColor.windowBackgroundColor.setFill()
+        let theme = StorageManager.shared.appTheme
+        theme.panelBackground.setFill()
         drawRect.fill()
 
         let separatorRect = NSRect(x: 0, y: bounds.height - 1, width: bounds.width, height: 1)
-        NSColor.separatorColor.setFill()
+        theme.separatorLine.setFill()
         separatorRect.fill()
     }
 

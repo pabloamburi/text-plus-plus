@@ -30,6 +30,12 @@ final class MainMenu {
 
         appMenu.addItem(withTitle: "About Text++", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(NSMenuItem.separator())
+
+        let settingsItem = NSMenuItem(title: "Settings...", action: #selector(AppDelegate.openSettings(_:)), keyEquivalent: ",")
+        settingsItem.target = AppDelegate.shared
+        appMenu.addItem(settingsItem)
+
+        appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(withTitle: "Hide Text++", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
 
         let hideOthers = NSMenuItem(title: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -160,6 +166,43 @@ final class MainMenu {
         let toggleWrapItem = NSMenuItem(title: "Toggle Word Wrap", action: #selector(EditorActions.toggleWordWrap(_:)), keyEquivalent: "w")
         toggleWrapItem.keyEquivalentModifierMask = [.command, .option]
         viewMenu.addItem(toggleWrapItem)
+
+        viewMenu.addItem(NSMenuItem.separator())
+
+        // Typography Submenu (Global Font Setting)
+        let fontMenuItem = NSMenuItem(title: "Typography", action: nil, keyEquivalent: "")
+        let fontMenu = NSMenu(title: "Typography")
+        fontMenuItem.submenu = fontMenu
+
+        let defaultFontItem = NSMenuItem(title: EditorFontStyle.defaultFont.displayName, action: #selector(AppDelegate.selectDefaultFont(_:)), keyEquivalent: "")
+        defaultFontItem.target = AppDelegate.shared
+        fontMenu.addItem(defaultFontItem)
+
+        let monoFontItem = NSMenuItem(title: EditorFontStyle.monospace.displayName, action: #selector(AppDelegate.selectMonospaceFont(_:)), keyEquivalent: "")
+        monoFontItem.target = AppDelegate.shared
+        fontMenu.addItem(monoFontItem)
+
+        viewMenu.addItem(fontMenuItem)
+
+        // Theme Submenu (Global Color Palette Setting)
+        let themeMenuItem = NSMenuItem(title: "Theme", action: nil, keyEquivalent: "")
+        let themeMenu = NSMenu(title: "Theme")
+        themeMenuItem.submenu = themeMenu
+
+        for (idx, theme) in AppTheme.allCases.enumerated() {
+            let item = NSMenuItem(title: theme.displayName, action: #selector(AppDelegate.selectThemeFromMenu(_:)), keyEquivalent: "")
+            item.tag = idx
+            item.target = AppDelegate.shared
+            themeMenu.addItem(item)
+        }
+
+        themeMenu.addItem(NSMenuItem.separator())
+
+        let alwaysWhiteItem = NSMenuItem(title: "Keep Document Content Always White", action: #selector(AppDelegate.toggleAlwaysWhiteDocument(_:)), keyEquivalent: "")
+        alwaysWhiteItem.target = AppDelegate.shared
+        themeMenu.addItem(alwaysWhiteItem)
+
+        viewMenu.addItem(themeMenuItem)
 
         mainMenu.addItem(viewMenuItem)
 

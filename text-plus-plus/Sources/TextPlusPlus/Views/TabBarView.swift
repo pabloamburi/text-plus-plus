@@ -98,15 +98,18 @@ final class TabItemView: NSView {
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 
-    private func updateAppearance() {
+    func updateAppearance() {
+        let theme = StorageManager.shared.appTheme
         if isSelected {
-            layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
-            titleLabel.textColor = .labelColor
+            layer?.backgroundColor = theme.activeTabBackground.cgColor
+            titleLabel.textColor = theme.editorText
             titleLabel.font = NSFont.systemFont(ofSize: 12, weight: .semibold)
+            dirtyIndicator.textColor = theme.cursorColor
         } else {
-            layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+            layer?.backgroundColor = theme.inactiveTabBackground.cgColor
             titleLabel.textColor = .secondaryLabelColor
             titleLabel.font = NSFont.systemFont(ofSize: 12, weight: .regular)
+            dirtyIndicator.textColor = .secondaryLabelColor
         }
     }
 
@@ -190,7 +193,7 @@ final class TabBarView: NSView {
         super.init(frame: frameRect)
         wantsLayer = true
         layer?.masksToBounds = true
-        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        layer?.backgroundColor = StorageManager.shared.appTheme.panelBackground.cgColor
         layer?.zPosition = 100
         setupViews()
     }
@@ -199,13 +202,24 @@ final class TabBarView: NSView {
         super.init(coder: coder)
         wantsLayer = true
         layer?.masksToBounds = true
-        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        layer?.backgroundColor = StorageManager.shared.appTheme.panelBackground.cgColor
         layer?.zPosition = 100
         setupViews()
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     private func setupViews() {
         registerForDraggedTypes([.fileURL])
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleThemeDidChange(_:)),
+            name: .appThemeDidChange,
+            object: nil
+        )
 
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.hasVerticalScroller = false
@@ -250,17 +264,26 @@ final class TabBarView: NSView {
         ])
     }
 
+    @objc private func handleThemeDidChange(_ notification: Notification) {
+        layer?.backgroundColor = StorageManager.shared.appTheme.panelBackground.cgColor
+        for case let tab as TabItemView in stackView.arrangedSubviews {
+            tab.updateAppearance()
+        }
+        needsDisplay = true
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         let drawRect = bounds.intersection(dirtyRect)
         if drawRect.isEmpty { return }
 
-        NSColor.windowBackgroundColor.setFill()
+        let theme = StorageManager.shared.appTheme
+        theme.panelBackground.setFill()
         drawRect.fill()
 
         // 1px bottom separator line
         let sepRect = NSRect(x: 0, y: 0, width: bounds.width, height: 1)
-        NSColor.separatorColor.setFill()
+        theme.separatorLine.setFill()
         sepRect.fill()
     }
 

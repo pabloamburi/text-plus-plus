@@ -49,6 +49,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         fatalError("init(coder:) has not been implemented")
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     private func setupWindow() {
         guard let window = window else { return }
         window.delegate = self
@@ -57,6 +61,21 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         window.titleVisibility = .visible
         window.titlebarAppearsTransparent = false
         window.isReleasedWhenClosed = false
+        window.backgroundColor = StorageManager.shared.appTheme.editorBackground
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleThemeDidChange(_:)),
+            name: .appThemeDidChange,
+            object: nil
+        )
+    }
+
+    @objc private func handleThemeDidChange(_ notification: Notification) {
+        let storage = StorageManager.shared
+        window?.backgroundColor = storage.appTheme.panelBackground
+        scrollView?.backgroundColor = storage.effectiveEditorBackground
+        sidebarView?.fileTreeView.innerOutlineView.reloadData()
     }
 
     private func setupUI() {
@@ -125,6 +144,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
+        scrollView.backgroundColor = StorageManager.shared.effectiveEditorBackground
         editorContainerView.addSubview(scrollView)
 
         // 2c. StatusBar (Bottom)
@@ -634,8 +654,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
     @objc func changeStorageDirectory(_ sender: Any?) {
         guard let window = window else { return }
         StorageManager.shared.chooseCustomDirectory(window: window) { [weak self] newURL in
-            self?.sidebarView.setRootDirectory(url: newURL)
+            self?.refreshStorageDirectory(newURL)
         }
+    }
+
+    func refreshStorageDirectory(_ url: URL) {
+        sidebarView.setRootDirectory(url: url)
+        sidebarView.updateStorageLabel()
     }
 
     @objc func toggleLineNumbers(_ sender: Any?) {

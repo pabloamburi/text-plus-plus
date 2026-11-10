@@ -7,10 +7,11 @@
 ### Abrí, escribí y olvidate de guardar.
 **El editor de texto plano nativo para macOS: simple, instantáneo y sin formatos.**
 
-[![Swift](https://img.shields.io/badge/Swift_5.9+-F05138?style=for-the-badge&logo=swift&logoColor=white)](#compilación-y-ejecución)
-[![macOS](https://img.shields.io/badge/macOS_13.0+-1C1F29?style=for-the-badge&logo=apple&logoColor=59C7FA)](#métricas-de-rendimiento)
-[![AppKit](https://img.shields.io/badge/100%25_AppKit_&_TextKit-59C7FA?style=for-the-badge& labelColor=1C1F29&logoColor=white)](#arquitectura-del-proyecto)
+[![Swift](https://img.shields.io/badge/Swift_5.9+-F05138?style=for-the-badge&logo=swift&logoColor=white)](#-compilación-y-ejecución)
+[![macOS](https://img.shields.io/badge/macOS_13.0+-1C1F29?style=for-the-badge&logo=apple&logoColor=59C7FA)](#-métricas-de-rendimiento)
+[![AppKit](https://img.shields.io/badge/100%25_AppKit_%26_TextKit-59C7FA?style=for-the-badge&labelColor=1C1F29&logoColor=white)](#-mapa-de-la-arquitectura)
 [![Zero Format](https://img.shields.io/badge/Sin_Formatos-Texto_Puro-33D999?style=for-the-badge&labelColor=1C1F29)](#-el-objetivo)
+[![Themes](https://img.shields.io/badge/Temas-Oscuro_%26_Blanco-59C7FA?style=for-the-badge&labelColor=2E3347)](#-identidad-visual-y-paletas-de-temas)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Bienvenidos-33D999?style=for-the-badge&logo=github&logoColor=1C1F29)](#-cualquiera-puede-mejorar-text)
 [![License](https://img.shields.io/badge/Licencia-Apache_2.0-2E3347?style=for-the-badge)](LICENSE)
 
@@ -33,30 +34,48 @@
 
 ---
 
-## 🎨 Identidad Visual y Colores
+## 🎨 Identidad Visual y Paletas de Temas
 
-El diseño de **Text++** combina la estética oscura nativa de macOS con acentos de alto contraste inspirados en el ícono de la aplicación:
+**Text++** incluye 5 paletas de colores globales diseñadas a medida que se pueden alternar en vivo desde la configuración (`Cmd + ,`) o desde el menú `View -> Theme`, además de una opción para **mantener el fondo del documento siempre en blanco** sin importar el tema de la interfaz:
 
+### 🌙 Tema Dark (Oscuro)
 | Color | Muestra | Hex | Uso en la App |
 | :--- | :---: | :--- | :--- |
-| **Deep Slate** | ![#1C1F29](https://img.shields.io/badge/-%20-1C1F29?style=flat-square) | `#1C1F29` | Base del ícono y fondos de contraste oscuro |
-| **Midnight Indigo** | ![#2E3347](https://img.shields.io/badge/-%20-2E3347?style=flat-square) | `#2E3347` | Gradiente secundario y bordes sutiles |
-| **Apple Cyan** | ![#59C7FA](https://img.shields.io/badge/-%20-59C7FA?style=flat-square) | `#59C7FA` | Monograma `T++`, cursores y acentos principales |
-| **Mint Accent** | ![#33D999](https://img.shields.io/badge/-%20-33D999?style=flat-square) | `#33D999` | Línea de acento inferior e indicadores de estado |
+| **Deep Slate** | ![#1C1F29](https://img.shields.io/badge/-%20-1C1F29?style=flat-square) | `#1C1F29` | Fondo principal del editor y base del ícono |
+| **Obsidian Panel** | ![#171921](https://img.shields.io/badge/-%20-171921?style=flat-square) | `#171921` | Barra lateral, barra de pestañas y barra de estado |
+| **Crisp Light** | ![#F0F3F8](https://img.shields.io/badge/-%20-F0F3F8?style=flat-square) | `#F0F3F8` | Texto principal de alto contraste |
+| **Apple Cyan** | ![#59C7FA](https://img.shields.io/badge/-%20-59C7FA?style=flat-square) | `#59C7FA` | Monograma `T++`, cursor, línea activa e indicadores |
+
+### ☀️ Temas Claros y Pastel (Light, Gris, Verde Clarito y Celeste Clarito)
+| Tema | Fondo Documento | Paneles / UI | Acento / Cursor | Descripción |
+| :--- | :---: | :---: | :---: | :--- |
+| **Light (Blanco)** | ![#FFFFFF](https://img.shields.io/badge/-%20-FFFFFF?style=flat-square) `#FFFFFF` | ![#F2F4F7](https://img.shields.io/badge/-%20-F2F4F7?style=flat-square) `#F2F4F7` | ![#007AFF](https://img.shields.io/badge/-%20-007AFF?style=flat-square) `#007AFF` | Blanco puro clásico con paneles gris suave |
+| **Gray (Gris)** | ![#EAECEF](https://img.shields.io/badge/-%20-EAECEF?style=flat-square) `#EAECEF` | ![#DCDFE5](https://img.shields.io/badge/-%20-DCDFE5?style=flat-square) `#DCDFE5` | ![#3B5BDB](https://img.shields.io/badge/-%20-3B5BDB?style=flat-square) `#3B5BDB` | Tono piedra neutro para descansar la vista |
+| **Soft Green (Verde Clarito)** | ![#EAF6EE](https://img.shields.io/badge/-%20-EAF6EE?style=flat-square) `#EAF6EE` | ![#D9EDE0](https://img.shields.io/badge/-%20-D9EDE0?style=flat-square) `#D9EDE0` | ![#168A56](https://img.shields.io/badge/-%20-168A56?style=flat-square) `#168A56` | Paleta menta/salvia suave y relajante |
+| **Soft Blue (Celeste Clarito)** | ![#EAF4FC](https://img.shields.io/badge/-%20-EAF4FC?style=flat-square) `#EAF4FC` | ![#D8EAF8](https://img.shields.io/badge/-%20-D8EAF8?style=flat-square) `#D8EAF8` | ![#0B72D9](https://img.shields.io/badge/-%20-0B72D9?style=flat-square) `#0B72D9` | Paleta celeste cielo limpia y luminosa |
+
+> 📄 **Opción "Keep document content always white":** Activando este check en `Settings` (`Cmd + ,`), el área de escritura del documento se mantiene siempre en blanco puro (`#FFFFFF`) aunque elijas el tema Oscuro, Gris, Verde Clarito o Celeste Clarito para los bordes y paneles de la app.
 
 ---
 
 ## ✨ ¿Qué hace la App?
 
 ### 📝 Edición de Texto Plano Instantánea
-- **Texto puro garantizado:** Olvidate del modo "Texto enriquecido" de TextEdit. Todo lo que escribís o pegás es texto limpio y directo.
-- **Resaltado ligero cuando importa:** Aunque el foco es el texto plano sin distracciones, detecta automáticamente archivos estructurados como `XML`, `HTML`, `Plist` o `SVG` para darles color sintáctico sin perder velocidad.
+- **Texto puro garantizado:** Olvidate del modo "Texto enriquecido" de TextEdit. Todo lo que escribís o pegás (`Cmd + V`) se limpia automáticamente a texto plano sin estilos ocultos.
+- **Resaltado ligero cuando importa:** Aunque el foco es el texto plano sin distracciones, detecta automáticamente archivos estructurados como `XML`, `HTML`, `Plist` o `SVG` para darles color sintáctico adaptativo según el tema claro u oscuro.
 - **Ajuste de línea al instante:** Alterná entre *Word Wrap* y desplazamiento horizontal con un solo atajo (`Cmd + Alt + W`).
+
+### ⚙️ Configuración Global: Tipografía y Tema (`Cmd + ,`)
+- **Selección de Tipografía Global:** Elegí desde la configuración global (`Text++ -> Settings...`, botón `⚙` o `View -> Typography`) entre:
+  - **Default (SF):** La tipografía nativa de sistema (`SF Mono`).
+  - **Monospace (Menlo):** Tipografía monoespaciada clásica de ancho fijo para visualizar tablas, columnas y bloques perfectamente alineados.
+- **Alineación exacta por columnas:** Las tabulaciones (`Tab` y `\t`) calculan automáticamente la columna visual hasta el siguiente múltiplo de 4 espacios para que las listas y columnas queden siempre alineadas verticalmente.
+- **5 Paletas de Temas + Hoja Siempre Blanca:** Alterná en vivo entre **Dark (Oscuro)**, **Light (Blanco)**, **Gray (Gris)**, **Soft Green (Verde Clarito)** y **Soft Blue (Celeste Clarito)**, e incluí el check ***"Keep document content always white"*** si preferís cambiar el color de la interfaz manteniendo la hoja del documento siempre blanca.
 
 ### 💾 Guardado Automático y Memoria de Sesión
 - **Cerrá sin miedo (`Cmd + Q` / `Cmd + W`):** Nunca vas a perder una nota ni vas a ver un diálogo bloqueante preguntándote dónde guardar un archivo temporal.
-- **Carpeta de notas lista para usar:** Por defecto, tus notas rápidas se guardan automáticamente en la carpeta `saved_files/` (o podés elegir tu propia carpeta de notas desde el botón `Change...` en la barra lateral).
-- **Restauración completa:** Al volver a abrir **Text++**, recuperás todas tus pestañas abiertas, tu carpeta de trabajo, las subcarpetas desplegadas y la posición exacta del cursor en cada archivo.
+- **Carpeta de notas lista para usar:** Por defecto, tus notas rápidas se guardan automáticamente en la carpeta `saved_files/` (o podés elegir tu propia carpeta de notas desde `Settings...` o desde el botón `Change...` en la barra lateral).
+- **Restauración completa:** Al volver a abrir **Text++**, recuperás todas tus pestañas abiertas, tu tema, tu tipografía, tu carpeta de trabajo, las subcarpetas desplegadas y la posición exacta del cursor en cada archivo.
 
 ### 🗂️ Pestañas y Explorador de Workspace
 - **Barra de pestañas nativa:** Saltá entre notas con `Cmd + Shift + [` / `]`, creá nuevas notas al vuelo con `Cmd + T` y visualizá indicadores de cambios (`●`).
@@ -90,10 +109,12 @@ El diseño de **Text++** combina la estética oscura nativa de macOS con acentos
 | `Cmd + Shift + ]` | **Siguiente pestaña** |
 | `Cmd + Shift + [` | **Pestaña anterior** |
 | `Cmd + B` | **Mostrar / Ocultar panel lateral de archivos** |
+| `Cmd + ,` | **Abrir Configuración Global** *(tema Blanco/Oscuro, tipografía y carpeta)* |
 | `Cmd + N` | Nueva ventana |
 | `Cmd + O` | Abrir archivo(s) existente(s)... |
 | `Cmd + S` | Guardar documento manualmente |
 | `Cmd + Shift + S` | Guardar como... |
+| `Cmd + Shift + R` | Renombrar nota actual... |
 | `Cmd + F` | Buscar en la nota |
 | `Cmd + G` / `Cmd + Shift + G` | Siguiente / Anterior coincidencia |
 | `Cmd + J` | Saltar a un número de línea específico |
@@ -139,35 +160,35 @@ Si querés tocar el código, acá tenés exactamente dónde vive cada parte dent
 Sources/TextPlusPlus/
 ├── main.swift                         # Punto de entrada de la app
 ├── App/
-│   ├── AppDelegate.swift              # Ciclo de vida de la app y auto-guardado al salir
+│   ├── AppDelegate.swift              # Ciclo de vida, temas, tipografía y auto-guardado al salir
 │   └── MainMenu.swift                 # Menú superior nativo de macOS y atajos globales
 ├── Controllers/
-│   └── EditorWindowController.swift   # Coordinador principal (ventana, pestañas, editor y sesión)
+│   ├── EditorWindowController.swift   # Coordinador principal (ventana, pestañas, editor y sesión)
+│   └── SettingsWindowController.swift # Ventana de configuración global (tema, tipografía y carpeta)
 ├── Models/
 │   ├── DocumentItem.swift             # Modelo de cada nota/documento en memoria
 │   ├── EditorStats.swift              # Cálculo rápido de líneas, palabras y caracteres
 │   ├── FileNode.swift                 # Nodos del árbol de directorios del workspace
-│   └── StorageManager.swift           # Auto-save en disco y persistencia de sesión (UserDefaults)
+│   └── StorageManager.swift           # Auto-save, sesión, tema y tipografía (UserDefaults)
 ├── Views/
-│   ├── EditorTextView.swift           # Subclase de NSTextView optimizada para texto plano
+│   ├── EditorTextView.swift           # Subclase de NSTextView optimizada para texto plano y alineación
 │   ├── LineNumberRulerView.swift      # Numeración de líneas con búsqueda binaria O(log N)
-│   ├── TabBarView.swift               # Barra de pestañas superior
-│   ├── SidebarView.swift              # Panel lateral izquierdo con cabecera y selector de carpeta
+│   ├── TabBarView.swift               # Barra de pestañas superior adaptativa al tema
+│   ├── SidebarView.swift              # Panel lateral izquierdo con acceso a Settings y carpeta
 │   ├── FileTreeView.swift             # Explorador de archivos en árbol (NSOutlineView)
 │   ├── StatusBarView.swift            # Barra de estado inferior en tiempo real
 │   └── DragDropContainerView.swift    # Soporte para arrastrar y soltar archivos a la app
 └── Syntax/
     ├── SyntaxLanguage.swift           # Detección de lenguaje por extensión
-    ├── SyntaxTheme.swift              # Colores para modo claro y oscuro
-    ├── SyntaxHighlighter.swift        # Protocolo base para resaltadores
-    └── XMLSyntaxHighlighter.swift     # Resaltador rápido para XML/HTML/Plist
+    ├── SyntaxTheme.swift              # Colores sintácticos dinámicos para tema Oscuro y Blanco
+    ├── SyntaxHighlighter.swift        # Motor de resaltado sincronizado con la fuente y tema activos
+    └── XMLSyntaxHighlighter.swift     # Lexer rápido para XML/HTML/Plist
 ```
 
 ### 💡 Ideas para sumar tu granito de arena
 
 ¿No sabés por dónde empezar? Algunas ideas geniales que mantienen la esencia simple y rápida de la app:
 - 🔍 **Buscador rápido de notas (`Cmd + P`):** Filtrar archivos de tu carpeta de notas por nombre o contenido al instante.
-- 🎨 **Temas personalizados:** Agregar paletas de colores opcionales para el fondo y el texto del editor.
 - 📌 **Fijar ventana siempre visible (*Always on Top*):** Ideal para tomar notas mientras mirás un video o una reunión.
 - ✂️ **Transformaciones rápidas de texto:** Convertir selección a mayúsculas/minúsculas, ordenar líneas alfabéticamente, eliminar líneas duplicadas o formatear JSON rápido.
 - 🌈 **Nuevos resaltadores ligeros:** Soporte opcional para JSON, Markdown o logs sin afectar el rendimiento de texto plano.
