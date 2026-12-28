@@ -8,9 +8,37 @@ public final class DocumentItem: Identifiable, Equatable {
     public var isDirty: Bool
     public var undoManager: UndoManager
     public var cursorRange: NSRange
+    public var isTableViewActive: Bool = false
 
     public var language: SyntaxLanguage {
         return SyntaxLanguage.detect(for: fileURL, title: title)
+    }
+
+    /// Fast O(1) check to detect whether the document is JSON by file extension or content delimiters.
+    public var isJSONCapable: Bool {
+        if language == .json { return true }
+        return Self.looksLikeJSON(text)
+    }
+
+    public static func looksLikeJSON(_ content: String) -> Bool {
+        guard !content.isEmpty else { return false }
+        var firstChar: Character?
+        for ch in content {
+            if !ch.isWhitespace && !ch.isNewline {
+                firstChar = ch
+                break
+            }
+        }
+        guard firstChar == "{" || firstChar == "[" else { return false }
+
+        var lastChar: Character?
+        for ch in content.reversed() {
+            if !ch.isWhitespace && !ch.isNewline {
+                lastChar = ch
+                break
+            }
+        }
+        return (firstChar == "{" && lastChar == "}") || (firstChar == "[" && lastChar == "]")
     }
 
     public init(untitledNumber: Int) {

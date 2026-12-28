@@ -27,6 +27,21 @@ final class LineNumberRulerView: NSRulerView {
         )
         NotificationCenter.default.addObserver(
             self,
+            selector: #selector(frameOrBoundsDidChange(_:)),
+            name: NSView.frameDidChangeNotification,
+            object: textView
+        )
+        if let clipView = textView.enclosingScrollView?.contentView {
+            clipView.postsBoundsChangedNotifications = true
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(frameOrBoundsDidChange(_:)),
+                name: NSView.boundsDidChangeNotification,
+                object: clipView
+            )
+        }
+        NotificationCenter.default.addObserver(
+            self,
             selector: #selector(themeDidChange(_:)),
             name: .appThemeDidChange,
             object: nil
@@ -42,6 +57,10 @@ final class LineNumberRulerView: NSRulerView {
     }
 
     @objc private func themeDidChange(_ notification: Notification) {
+        needsDisplay = true
+    }
+
+    @objc private func frameOrBoundsDidChange(_ notification: Notification) {
         needsDisplay = true
     }
 
@@ -119,6 +138,14 @@ final class LineNumberRulerView: NSRulerView {
         return high + 1
     }
 
+    override var isOpaque: Bool {
+        return true
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        drawHashMarksAndLabels(in: bounds)
+    }
+
     override func drawHashMarksAndLabels(in rect: NSRect) {
         guard let textView = clientView as? NSTextView,
               let layoutManager = textView.layoutManager,
@@ -126,7 +153,7 @@ final class LineNumberRulerView: NSRulerView {
             return
         }
 
-        let drawRect = bounds.intersection(rect)
+        let drawRect = bounds
         if drawRect.isEmpty { return }
 
         NSGraphicsContext.current?.saveGraphicsState()
@@ -136,12 +163,12 @@ final class LineNumberRulerView: NSRulerView {
 
         let theme = StorageManager.shared.appTheme
 
-        // Background restricted strictly to ruler bounds
+        // Fill entire ruler bounds to prevent partial-blit white bands during scrolling
         theme.rulerBackground.setFill()
         drawRect.fill()
 
         // Subtle right border separating ruler from text view
-        let borderRect = NSRect(x: bounds.width - 1, y: drawRect.origin.y, width: 1, height: drawRect.height)
+        let borderRect = NSRect(x: bounds.width - 1, y: 0, width: 1, height: bounds.height)
         theme.separatorLine.setFill()
         borderRect.fill()
 

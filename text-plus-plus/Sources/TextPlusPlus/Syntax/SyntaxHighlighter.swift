@@ -27,7 +27,7 @@ public final class SyntaxHighlighter {
         }
 
         switch language {
-        case .plainText:
+        case .plainText, .json:
             textStorage.beginEditing()
             textStorage.setAttributes(defaultAttrs, range: fullRange)
             textStorage.endEditing()

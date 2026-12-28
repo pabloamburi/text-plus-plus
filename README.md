@@ -7,15 +7,31 @@
 ### Abrí, escribí y olvidate de guardar.
 **El editor de texto plano nativo para macOS: simple, instantáneo y sin formatos.**
 
+[![Version](https://img.shields.io/badge/Versión-v1.1.0-59C7FA?style=for-the-badge&labelColor=1C1F29)](#-descarga-directa-v110)
 [![Swift](https://img.shields.io/badge/Swift_5.9+-F05138?style=for-the-badge&logo=swift&logoColor=white)](#-compilación-y-ejecución)
 [![macOS](https://img.shields.io/badge/macOS_13.0+-1C1F29?style=for-the-badge&logo=apple&logoColor=59C7FA)](#-métricas-de-rendimiento)
 [![AppKit](https://img.shields.io/badge/100%25_AppKit_%26_TextKit-59C7FA?style=for-the-badge&labelColor=1C1F29&logoColor=white)](#-mapa-de-la-arquitectura)
 [![Zero Format](https://img.shields.io/badge/Sin_Formatos-Texto_Puro-33D999?style=for-the-badge&labelColor=1C1F29)](#-el-objetivo)
-[![Themes](https://img.shields.io/badge/Temas-Oscuro_%26_Blanco-59C7FA?style=for-the-badge&labelColor=2E3347)](#-identidad-visual-y-paletas-de-temas)
+[![JSON Table](https://img.shields.io/badge/JSON_Tabla_%26_Excel-.xlsx-33D999?style=for-the-badge&labelColor=2E3347)](#-visor-de-json-en-tabla-y-exportación-a-excel-xlsx)
+[![Themes](https://img.shields.io/badge/Temas-5_Paletas-59C7FA?style=for-the-badge&labelColor=2E3347)](#-identidad-visual-y-paletas-de-temas)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Bienvenidos-33D999?style=for-the-badge&logo=github&logoColor=1C1F29)](#-cualquiera-puede-mejorar-text)
 [![License](https://img.shields.io/badge/Licencia-Apache_2.0-2E3347?style=for-the-badge)](LICENSE)
 
 </div>
+
+---
+
+## ⬇️ Descarga Directa (`v1.1.0`)
+
+¿Querés probar **Text++** sin compilar nada? Descargá la última versión compilada para macOS (`13.0+`):
+
+- 📦 **[Descargar Text++ v1.1.0 para macOS (`builds/v1.1.0/Text++-v1.1.0-macOS.zip`)](builds/v1.1.0/Text++-v1.1.0-macOS.zip)**
+
+1. Descomprimí `Text++-v1.1.0-macOS.zip`.
+2. Arrastrá **`Text++.app`** a tu carpeta `/Applications`.
+3. Al ser una app open-source con firma ad-hoc, la primera vez hacé **clic derecho → Abrir** (o ejecutá `xattr -cr /Applications/Text++.app` en Terminal).
+
+> 🗂️ Todas las versiones empaquetadas se publican en la carpeta [`builds/`](builds/) organizadas por número de versión (actual: [`builds/v1.1.0/`](builds/v1.1.0/)).
 
 ---
 
@@ -62,8 +78,15 @@
 
 ### 📝 Edición de Texto Plano Instantánea
 - **Texto puro garantizado:** Olvidate del modo "Texto enriquecido" de TextEdit. Todo lo que escribís o pegás (`Cmd + V`) se limpia automáticamente a texto plano sin estilos ocultos.
-- **Resaltado ligero cuando importa:** Aunque el foco es el texto plano sin distracciones, detecta automáticamente archivos estructurados como `XML`, `HTML`, `Plist` o `SVG` para darles color sintáctico adaptativo según el tema claro u oscuro.
+- **Resaltado ligero cuando importa:** Aunque el foco es el texto plano sin distracciones, detecta automáticamente archivos estructurados como `XML`, `HTML`, `Plist`, `SVG` y `JSON`.
 - **Ajuste de línea al instante:** Alterná entre *Word Wrap* y desplazamiento horizontal con un solo atajo (`Cmd + Alt + W`).
+
+### 📊 Visor de JSON en Tabla y Exportación a Excel (`.xlsx`)
+- **Detección automática de JSON:** Al abrir un archivo `.json` / `.geojson` (o incluso pegar un JSON en una nota rápida sin guardar), aparece el botón **`⊞ Table`** en la barra de pestañas (`Cmd + Option + J`).
+- **Aplanamiento inteligente de nodos:** Cada objeto se muestra como una fila y sus subnodos se aplanan automáticamente en columnas usando punto como separador (`padre.hijo`, por ejemplo `payload.owner.organization.name`).
+- **Navegación recursiva solo por arrays:** Únicamente los campos de tipo array son navegables (`[90 items] ▸`). Con un clic entrás a su sub-tabla, podés recorrer múltiples niveles y volver desde la barra de *breadcrumbs* o el botón `← Back`.
+- **Filtro en vivo, ordenamiento y menú contextual:** Filtrá filas al instante con `Filter rows...`, ordená por cualquier columna o hacé clic derecho para copiar el valor de una celda o la fila completa como JSON.
+- **Exportación nativa a Excel (`.xlsx`) (`Cmd + Shift + E`):** Desde el menú **`File -> Export JSON Table to Excel (.xlsx)...`** o el botón **`Export .xlsx`** de la tabla, exportá exactamente la tabla, sub-tabla, orden y filtro que estás visualizando a un archivo Excel real (con encabezados en negrita, primera fila congelada, AutoFilter y anchos autoajustados).
 
 ### ⚙️ Configuración Global: Tipografía y Tema (`Cmd + ,`)
 - **Selección de Tipografía Global:** Elegí desde la configuración global (`Text++ -> Settings...`, botón `⚙` o `View -> Typography`) entre:
@@ -120,6 +143,8 @@
 | `Cmd + J` | Saltar a un número de línea específico |
 | `Cmd + Shift + L` | Mostrar / Ocultar números de línea |
 | `Cmd + Alt + W` | Alternar ajuste de línea (*Word Wrap*) |
+| `Cmd + Alt + J` | **Alternar Vista de Tabla JSON** *(en archivos o notas JSON)* |
+| `Cmd + Shift + E` | **Exportar Tabla JSON actual a Excel (`.xlsx`)** |
 | `Cmd + +` / `Cmd + -` / `Cmd + 0` | Aumentar, disminuir o restablecer el tamaño de fuente |
 | `Cmd + Q` | **Salir de la app** *(auto-guarda todas tus notas y tu sesión)* |
 
@@ -166,14 +191,17 @@ Sources/TextPlusPlus/
 │   ├── EditorWindowController.swift   # Coordinador principal (ventana, pestañas, editor y sesión)
 │   └── SettingsWindowController.swift # Ventana de configuración global (tema, tipografía y carpeta)
 ├── Models/
-│   ├── DocumentItem.swift             # Modelo de cada nota/documento en memoria
+│   ├── DocumentItem.swift             # Modelo de cada nota/documento y detección rápida de JSON
 │   ├── EditorStats.swift              # Cálculo rápido de líneas, palabras y caracteres
+│   ├── ExcelExporter.swift            # Exportador nativo a Excel (.xlsx OpenXML) sin dependencias
 │   ├── FileNode.swift                 # Nodos del árbol de directorios del workspace
-│   └── StorageManager.swift           # Auto-save, sesión, tema y tipografía (UserDefaults)
+│   ├── JSONTableModel.swift           # Parseo, aplanamiento con punto (padre.hijo) y sub-tablas de arrays
+│   └── StorageManager.swift           # Auto-save, sesión, temas, hoja blanca y tipografía (UserDefaults)
 ├── Views/
 │   ├── EditorTextView.swift           # Subclase de NSTextView optimizada para texto plano y alineación
-│   ├── LineNumberRulerView.swift      # Numeración de líneas con búsqueda binaria O(log N)
-│   ├── TabBarView.swift               # Barra de pestañas superior adaptativa al tema
+│   ├── JSONTableView.swift            # Visor interactivo de JSON en tabla con breadcrumbs, filtro y export
+│   ├── LineNumberRulerView.swift      # Numeración de líneas O(log N) sincronizada al scroll sin cortes
+│   ├── TabBarView.swift               # Barra de pestañas superior con botón de Vista Tabla JSON
 │   ├── SidebarView.swift              # Panel lateral izquierdo con acceso a Settings y carpeta
 │   ├── FileTreeView.swift             # Explorador de archivos en árbol (NSOutlineView)
 │   ├── StatusBarView.swift            # Barra de estado inferior en tiempo real

@@ -1,12 +1,14 @@
 import AppKit
+import UniformTypeIdentifiers
 
-final class EditorWindowController: NSWindowController, NSWindowDelegate, NSTextViewDelegate, NSSplitViewDelegate {
+final class EditorWindowController: NSWindowController, NSWindowDelegate, NSTextViewDelegate, NSSplitViewDelegate, NSMenuItemValidation {
     private var splitView: NSSplitView!
     private var sidebarView: SidebarView!
     private var tabBarView: TabBarView!
     private var editorContainerView: NSView!
     private var scrollView: NSScrollView!
     private var textView: EditorTextView!
+    private var jsonTableView: JSONTableView!
     private var lineNumberRuler: LineNumberRulerView!
     private var statusBar: StatusBarView!
 
@@ -147,6 +149,18 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         scrollView.backgroundColor = StorageManager.shared.effectiveEditorBackground
         editorContainerView.addSubview(scrollView)
 
+        // 2b-bis. JSONTableView (Hidden by default, shown when JSON Table mode is active)
+        jsonTableView = JSONTableView(frame: .zero)
+        jsonTableView.translatesAutoresizingMaskIntoConstraints = false
+        jsonTableView.isHidden = true
+        jsonTableView.onRequestTextView = { [weak self] in
+            self?.setJSONTableViewActive(false)
+        }
+        jsonTableView.onExportExcel = { [weak self] in
+            self?.exportJSONTableToExcel(nil)
+        }
+        editorContainerView.addSubview(jsonTableView)
+
         // 2c. StatusBar (Bottom)
         statusBar = StatusBarView(frame: .zero)
         statusBar.translatesAutoresizingMaskIntoConstraints = false
@@ -172,6 +186,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         tabBarView.onNewTab = { [weak self] in
             self?.addNewDocument()
         }
+        tabBarView.onToggleJSONTable = { [weak self] in
+            self?.toggleJSONTableView(nil)
+        }
         tabBarView.onFileDropped = { [weak self] urls in
             self?.handleDroppedURLs(urls)
         }
@@ -188,6 +205,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
             scrollView.leadingAnchor.constraint(equalTo: editorContainerView.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: editorContainerView.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: statusBar.topAnchor),
+
+            // JSONTableView constraints (same area as ScrollView)
+            jsonTableView.topAnchor.constraint(equalTo: tabBarView.bottomAnchor),
+            jsonTableView.leadingAnchor.constraint(equalTo: editorContainerView.leadingAnchor),
+            jsonTableView.trailingAnchor.constraint(equalTo: editorContainerView.trailingAnchor),
+            jsonTableView.bottomAnchor.constraint(equalTo: statusBar.topAnchor),
 
             // StatusBar constraints
             statusBar.leadingAnchor.constraint(equalTo: editorContainerView.leadingAnchor),
@@ -403,6 +426,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         textView.scrollRangeToVisible(doc.cursorRange)
         textView.recalculateStats()
 
+        applyDocumentViewMode(for: doc)
         updateViewsState()
         saveCurrentSession()
     }
@@ -436,8 +460,121 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         window?.isDocumentEdited = doc.isDirty
 
         tabBarView.updateTabs(documents: documents, selectedIndex: currentIndex)
+        tabBarView.updateJSONToggle(isVisible: doc.isJSONCapable, isTableActive: doc.isTableViewActive)
         sidebarView.selectFile(url: doc.fileURL)
-        statusBar.updateLanguage(doc.language)
+        statusBar.updateLanguage(doc.isJSONCapable ? .json : doc.language)
+    }
+
+    private func applyDocumentViewMode(for doc: DocumentItem) {
+        if doc.isTableViewActive && doc.isJSONCapable {
+            jsonTableView.currentFontSize = max(10, textView.currentFontSize - 1)
+            jsonTableView.loadJSON(text: doc.text, rootTitle: doc.title)
+            scrollView.isHidden = true
+            jsonTableView.isHidden = false
+        } else {
+            doc.isTableViewActive = false
+            jsonTableView.isHidden = true
+            scrollView.isHidden = false
+        }
+    }
+
+    func setJSONTableViewActive(_ active: Bool) {
+        guard let doc = currentDocument else { return }
+        if active && !doc.isJSONCapable { return }
+
+        if active {
+            doc.text = textView.string
+            doc.cursorRange = textView.selectedRange()
+        }
+
+        doc.isTableViewActive = active
+        applyDocumentViewMode(for: doc)
+        updateViewsState()
+
+        if !active {
+            window?.makeFirstResponder(textView)
+        }
+    }
+
+    @objc func toggleJSONTableView(_ sender: Any?) {
+        guard let doc = currentDocument else { return }
+        if !doc.isJSONCapable { return }
+        setJSONTableViewActive(!doc.isTableViewActive)
+    }
+
+    @objc func exportJSONTableToExcel(_ sender: Any?) {
+        guard let doc = currentDocument, doc.isJSONCapable else { return }
+
+        let exportTitle: String
+        let exportColumns: [String]
+        let exportRows: [JSONTableRow]
+
+        if doc.isTableViewActive, let snapshot = jsonTableView.currentExportSnapshot() {
+            exportTitle = snapshot.title
+            exportColumns = snapshot.columns
+            exportRows = snapshot.rows
+        } else {
+            doc.text = textView.string
+            switch JSONTableData.parse(jsonString: doc.text) {
+            case .success(let tableData):
+                exportTitle = doc.title
+                exportColumns = tableData.columns
+                exportRows = tableData.rows
+            case .failure(let error):
+                showErrorAlert(message: "Cannot export JSON", informative: error.localizedDescription)
+                return
+            }
+        }
+
+        guard !exportColumns.isEmpty else {
+            showErrorAlert(message: "Nothing to export", informative: "The current JSON table has no columns to export.")
+            return
+        }
+
+        let baseName = (doc.title as NSString).deletingPathExtension
+        let cleanLevel = exportTitle
+            .replacingOccurrences(of: doc.title, with: "")
+            .replacingOccurrences(of: "›", with: "-")
+            .replacingOccurrences(of: "#", with: "row")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: " ", with: "")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-_."))
+        let suggestedName = cleanLevel.isEmpty ? "\(baseName).xlsx" : "\(baseName)-\(cleanLevel).xlsx"
+
+        let panel = NSSavePanel()
+        panel.title = "Export JSON Table to Excel"
+        panel.nameFieldStringValue = suggestedName
+        panel.directoryURL = doc.fileURL?.deletingLastPathComponent() ?? StorageManager.shared.storageDirectoryURL
+        if let xlsxType = UTType(filenameExtension: "xlsx") {
+            panel.allowedContentTypes = [xlsxType]
+        }
+
+        guard let window = self.window else { return }
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, var url = panel.url else { return }
+            if url.pathExtension.lowercased() != "xlsx" {
+                url = url.appendingPathExtension("xlsx")
+            }
+            do {
+                try ExcelExporter.exportToXLSX(
+                    columns: exportColumns,
+                    rows: exportRows,
+                    sheetName: exportTitle,
+                    to: url
+                )
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } catch {
+                self?.showErrorAlert(message: "Excel Export Failed", informative: error.localizedDescription)
+            }
+        }
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(exportJSONTableToExcel(_:)) ||
+           menuItem.action == #selector(toggleJSONTableView(_:)) {
+            return currentDocument?.isJSONCapable ?? false
+        }
+        return true
     }
 
     // MARK: - NSTextViewDelegate
@@ -449,6 +586,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
             window?.isDocumentEdited = true
             tabBarView.updateTabs(documents: documents, selectedIndex: currentIndex)
         }
+        tabBarView.updateJSONToggle(isVisible: doc.isJSONCapable, isTableActive: doc.isTableViewActive)
+        statusBar.updateLanguage(doc.isJSONCapable ? .json : doc.language)
     }
 
     // MARK: - Actions
@@ -696,6 +835,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
     @objc func zoomIn(_ sender: Any?) {
         if textView.currentFontSize < 48 {
             textView.currentFontSize += 1
+            jsonTableView.currentFontSize = max(10, textView.currentFontSize - 1)
             lineNumberRuler.invalidateLineNumbers()
         }
     }
@@ -703,12 +843,14 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
     @objc func zoomOut(_ sender: Any?) {
         if textView.currentFontSize > 9 {
             textView.currentFontSize -= 1
+            jsonTableView.currentFontSize = max(10, textView.currentFontSize - 1)
             lineNumberRuler.invalidateLineNumbers()
         }
     }
 
     @objc func resetZoom(_ sender: Any?) {
         textView.currentFontSize = 13
+        jsonTableView.currentFontSize = 12
         lineNumberRuler.invalidateLineNumbers()
     }
 

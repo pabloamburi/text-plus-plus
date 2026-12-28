@@ -182,10 +182,15 @@ final class TabBarView: NSView {
     var onRenameTab: ((Int) -> Void)?
     var onCloseOtherTabs: ((Int) -> Void)?
     var onNewTab: (() -> Void)?
+    var onToggleJSONTable: (() -> Void)?
     var onFileDropped: (([URL]) -> Void)?
 
     private let scrollView = NSScrollView()
     private let stackView = NSStackView()
+    private let jsonTableButton = NSButton()
+    private var jsonButtonWidthConstraint: NSLayoutConstraint!
+    private var isJSONButtonVisible: Bool = false
+    private var isJSONTableActive: Bool = false
     private let newTabButton = NSButton()
     private var currentDocuments: [DocumentItem] = []
 
@@ -234,6 +239,16 @@ final class TabBarView: NSView {
 
         scrollView.documentView = stackView
 
+        // JSON Table View Toggle Button (shown only for JSON documents)
+        jsonTableButton.isBordered = false
+        jsonTableButton.wantsLayer = true
+        jsonTableButton.layer?.cornerRadius = 5
+        jsonTableButton.target = self
+        jsonTableButton.action = #selector(jsonTableToggleClicked)
+        jsonTableButton.isHidden = true
+        jsonTableButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(jsonTableButton)
+
         // New Tab Button (+)
         newTabButton.title = "+"
         newTabButton.isBordered = false
@@ -245,13 +260,20 @@ final class TabBarView: NSView {
         newTabButton.translatesAutoresizingMaskIntoConstraints = false
         addSubview(newTabButton)
 
+        jsonButtonWidthConstraint = jsonTableButton.widthAnchor.constraint(equalToConstant: 0)
+
         NSLayoutConstraint.activate([
             heightAnchor.constraint(equalToConstant: 34),
 
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
             scrollView.topAnchor.constraint(equalTo: topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: newTabButton.leadingAnchor, constant: -6),
+            scrollView.trailingAnchor.constraint(equalTo: jsonTableButton.leadingAnchor, constant: -6),
+
+            jsonTableButton.trailingAnchor.constraint(equalTo: newTabButton.leadingAnchor, constant: -6),
+            jsonTableButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            jsonTableButton.heightAnchor.constraint(equalToConstant: 22),
+            jsonButtonWidthConstraint,
 
             newTabButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             newTabButton.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -264,11 +286,43 @@ final class TabBarView: NSView {
         ])
     }
 
+    func updateJSONToggle(isVisible: Bool, isTableActive: Bool) {
+        self.isJSONButtonVisible = isVisible
+        self.isJSONTableActive = isTableActive
+        jsonTableButton.isHidden = !isVisible
+        jsonButtonWidthConstraint.constant = isVisible ? 86 : 0
+        styleJSONToggleButton()
+    }
+
+    private func styleJSONToggleButton() {
+        let storage = StorageManager.shared
+        let accent = storage.appTheme.cursorColor
+        let title = isJSONTableActive ? "≡ Text" : "⊞ Table"
+        let font = NSFont.systemFont(ofSize: 11.5, weight: .semibold)
+        let textColor: NSColor = isJSONTableActive ? .white : accent
+        let bgColor: NSColor = isJSONTableActive
+            ? accent
+            : accent.withAlphaComponent(storage.appTheme == .dark ? 0.16 : 0.12)
+
+        jsonTableButton.attributedTitle = NSAttributedString(
+            string: title,
+            attributes: [
+                .font: font,
+                .foregroundColor: textColor
+            ]
+        )
+        jsonTableButton.layer?.backgroundColor = bgColor.cgColor
+        jsonTableButton.toolTip = isJSONTableActive
+            ? "Switch back to JSON text editor (Cmd+Opt+J)"
+            : "View JSON as interactive table (Cmd+Opt+J)"
+    }
+
     @objc private func handleThemeDidChange(_ notification: Notification) {
         layer?.backgroundColor = StorageManager.shared.appTheme.panelBackground.cgColor
         for case let tab as TabItemView in stackView.arrangedSubviews {
             tab.updateAppearance()
         }
+        styleJSONToggleButton()
         needsDisplay = true
     }
 
@@ -329,6 +383,10 @@ final class TabBarView: NSView {
 
     @objc private func newTabClicked() {
         onNewTab?()
+    }
+
+    @objc private func jsonTableToggleClicked() {
+        onToggleJSONTable?()
     }
 
     // MARK: - Drag & Drop Handling

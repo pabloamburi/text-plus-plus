@@ -4,6 +4,7 @@ import AppKit
     func openDocument(_ sender: Any?)
     func saveDocument(_ sender: Any?)
     func saveDocumentAs(_ sender: Any?)
+    func exportJSONTableToExcel(_ sender: Any?)
     func renameDocument(_ sender: Any?)
     func changeStorageDirectory(_ sender: Any?)
     func newTab(_ sender: Any?)
@@ -13,6 +14,7 @@ import AppKit
     func toggleSidebar(_ sender: Any?)
     func toggleLineNumbers(_ sender: Any?)
     func toggleWordWrap(_ sender: Any?)
+    func toggleJSONTableView(_ sender: Any?)
     func zoomIn(_ sender: Any?)
     func zoomOut(_ sender: Any?)
     func resetZoom(_ sender: Any?)
@@ -73,6 +75,10 @@ final class MainMenu {
         let saveAsItem = NSMenuItem(title: "Save As...", action: #selector(EditorActions.saveDocumentAs(_:)), keyEquivalent: "S")
         saveAsItem.keyEquivalentModifierMask = [.command, .shift]
         fileMenu.addItem(saveAsItem)
+
+        let exportExcelItem = NSMenuItem(title: "Export JSON Table to Excel (.xlsx)...", action: #selector(EditorActions.exportJSONTableToExcel(_:)), keyEquivalent: "E")
+        exportExcelItem.keyEquivalentModifierMask = [.command, .shift]
+        fileMenu.addItem(exportExcelItem)
 
         let renameItem = NSMenuItem(title: "Rename...", action: #selector(EditorActions.renameDocument(_:)), keyEquivalent: "R")
         renameItem.keyEquivalentModifierMask = [.command, .shift]
@@ -166,6 +172,10 @@ final class MainMenu {
         let toggleWrapItem = NSMenuItem(title: "Toggle Word Wrap", action: #selector(EditorActions.toggleWordWrap(_:)), keyEquivalent: "w")
         toggleWrapItem.keyEquivalentModifierMask = [.command, .option]
         viewMenu.addItem(toggleWrapItem)
+
+        let toggleJSONTableItem = NSMenuItem(title: "Toggle JSON Table View", action: #selector(EditorActions.toggleJSONTableView(_:)), keyEquivalent: "j")
+        toggleJSONTableItem.keyEquivalentModifierMask = [.command, .option]
+        viewMenu.addItem(toggleJSONTableItem)
 
         viewMenu.addItem(NSMenuItem.separator())
 
