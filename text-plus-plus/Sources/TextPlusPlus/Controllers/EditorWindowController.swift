@@ -183,6 +183,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         tabBarView.onCloseOtherTabs = { [weak self] index in
             self?.closeOtherDocuments(except: index)
         }
+        tabBarView.onMoveTab = { [weak self] fromIndex, toIndex in
+            self?.moveDocument(from: fromIndex, to: toIndex)
+        }
         tabBarView.onNewTab = { [weak self] in
             self?.addNewDocument()
         }
@@ -427,6 +430,25 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSText
         textView.recalculateStats()
 
         applyDocumentViewMode(for: doc)
+        updateViewsState()
+        saveCurrentSession()
+    }
+
+    func moveDocument(from fromIndex: Int, to toIndex: Int) {
+        guard fromIndex >= 0 && fromIndex < documents.count,
+              toIndex >= 0 && toIndex < documents.count,
+              fromIndex != toIndex else {
+            return
+        }
+
+        let activeDoc = currentDocument
+        let movedDoc = documents.remove(at: fromIndex)
+        documents.insert(movedDoc, at: toIndex)
+
+        if let active = activeDoc, let newActiveIndex = documents.firstIndex(of: active) {
+            currentIndex = newActiveIndex
+        }
+
         updateViewsState()
         saveCurrentSession()
     }

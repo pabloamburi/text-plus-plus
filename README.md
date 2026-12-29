@@ -7,7 +7,7 @@
 ### Abrí, escribí y olvidate de guardar.
 **El editor de texto plano nativo para macOS: simple, instantáneo y sin formatos.**
 
-[![Version](https://img.shields.io/badge/Versión-v1.1.0-59C7FA?style=for-the-badge&labelColor=1C1F29)](#-descarga-directa-v110)
+[![Version](https://img.shields.io/badge/Versión-v1.2.0-59C7FA?style=for-the-badge&labelColor=1C1F29)](#-descarga-directa-v120)
 [![Swift](https://img.shields.io/badge/Swift_5.9+-F05138?style=for-the-badge&logo=swift&logoColor=white)](#-compilación-y-ejecución)
 [![macOS](https://img.shields.io/badge/macOS_13.0+-1C1F29?style=for-the-badge&logo=apple&logoColor=59C7FA)](#-métricas-de-rendimiento)
 [![AppKit](https://img.shields.io/badge/100%25_AppKit_%26_TextKit-59C7FA?style=for-the-badge&labelColor=1C1F29&logoColor=white)](#-mapa-de-la-arquitectura)
@@ -21,17 +21,17 @@
 
 ---
 
-## ⬇️ Descarga Directa (`v1.1.0`)
+## ⬇️ Descarga Directa (`v1.2.0`)
 
 ¿Querés probar **Text++** sin compilar nada? Descargá la última versión compilada para macOS (`13.0+`):
 
-- 📦 **[Descargar Text++ v1.1.0 para macOS (`builds/v1.1.0/Text++-v1.1.0-macOS.zip`)](builds/v1.1.0/Text++-v1.1.0-macOS.zip)**
+- 📦 **[Descargar Text++ v1.2.0 para macOS (`builds/v1.2.0/Text++-v1.2.0-macOS.zip`)](builds/v1.2.0/Text++-v1.2.0-macOS.zip)**
 
-1. Descomprimí `Text++-v1.1.0-macOS.zip`.
+1. Descomprimí `Text++-v1.2.0-macOS.zip`.
 2. Arrastrá **`Text++.app`** a tu carpeta `/Applications`.
 3. Al ser una app open-source con firma ad-hoc, la primera vez hacé **clic derecho → Abrir** (o ejecutá `xattr -cr /Applications/Text++.app` en Terminal).
 
-> 🗂️ Todas las versiones empaquetadas se publican en la carpeta [`builds/`](builds/) organizadas por número de versión (actual: [`builds/v1.1.0/`](builds/v1.1.0/)).
+> 🗂️ Todas las versiones empaquetadas se publican en la carpeta [`builds/`](builds/) organizadas por número de versión (actual: [`builds/v1.2.0/`](builds/v1.2.0/)).
 
 ---
 
@@ -101,7 +101,7 @@
 - **Restauración completa:** Al volver a abrir **Text++**, recuperás todas tus pestañas abiertas, tu tema, tu tipografía, tu carpeta de trabajo, las subcarpetas desplegadas y la posición exacta del cursor en cada archivo.
 
 ### 🗂️ Pestañas y Explorador de Workspace
-- **Barra de pestañas nativa:** Saltá entre notas con `Cmd + Shift + [` / `]`, creá nuevas notas al vuelo con `Cmd + T` y visualizá indicadores de cambios (`●`).
+- **Barra de pestañas nativa con reordenamiento fluido:** Saltá entre notas con `Cmd + Shift + [` / `]`, creá nuevas notas al vuelo con `Cmd + T`, visualizá indicadores de cambios (`●`) y **arrastrá cualquier pestaña para reordenarla** con resaltado de pestañas vecinas, línea divisoria luminosa, animación fluida al soltar y persistencia automática del orden en la sesión.
 - **Árbol de archivos integrado (`Cmd + B`):** Barra lateral redimensionable y colapsable que muestra tu carpeta de notas en tiempo real. Permite crear archivos, crear subcarpetas, renombrar, eliminar y **arrastrar y soltar archivos (*Drag & Drop*)** directamente a la ventana.
 
 ### ⚡ Herramientas de Precisión
